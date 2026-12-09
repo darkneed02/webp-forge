@@ -55,6 +55,8 @@ export function ForgeWorkspace({ config, mode }: { config: PublicConfig; mode: T
     const urls = previews.current; const requests = controllers.current;
     return () => { urls.forEach(url => URL.revokeObjectURL(url)); requests.forEach(controller => controller.abort()); };
   }, []);
+  // Queue keys only. crypto.randomUUID() is unavailable over plain HTTP on a LAN address.
+  const imageSequence = useRef(0);
   function resetResults() { setFinished(false); setBatchId(null); }
   function addFiles(files: File[]) {
     if (runLock.current || !files.length) return;
@@ -66,7 +68,7 @@ export function ForgeWorkspace({ config, mode }: { config: PublicConfig; mode: T
       if (!file.size || file.size > config.maxUploadMB * 1024 * 1024) { errors.push(`${file.name}: must be non-empty and at most ${config.maxUploadMB} MB.`); continue; }
       if (images.length + accepted.length >= config.maxFiles) { errors.push(`A batch can contain up to ${config.maxFiles} images.`); break; }
       const preview = URL.createObjectURL(file); previews.current.add(preview);
-      accepted.push({ id: crypto.randomUUID(), file, preview, status: "Ready", resizeSettings: resizeScope === "individual" ? { ...resize } : undefined });
+      accepted.push({ id: "image-" + String(++imageSequence.current), file, preview, status: "Ready", resizeSettings: resizeScope === "individual" ? { ...resize } : undefined });
     }
     setError(errors.length ? errors.slice(0, 3).join(" ") : null);
     if (accepted.length) { resetResults(); setImages(previous => [...previous.map(image => ({ ...image, status: "Ready" as const, error: undefined, result: undefined })), ...accepted]); }
