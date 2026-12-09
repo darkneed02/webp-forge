@@ -105,3 +105,13 @@ Checked on 2026-10-07 on branch `feature/base-path`:
 Checked on 2026-10-07 on branch `feature/base-path`. A staff upload of an 8192 × 5464 JPEG (44.8 MP) was rejected by the fixed 40-megapixel limit, so the limit is now `MAX_INPUT_MEGAPIXELS` (default 40, range 1–268).
 
 - TypeScript, lint, 21 unit tests (new `tests/pixel-limit.test.ts` converts 1200 × 1000 in fresh processes: rejected at 1 MP with the limit named in the error, accepted at 2 MP; out-of-range values fail configuration), in-process API acceptance, and `BASE_PATH=/webp-forge npm run build` passed.
+
+## Adding images over plain HTTP (2026-12-09)
+
+Branch `fix/image-id-insecure-context`, from `feature/base-path`. Not pushed, not merged.
+
+- Cause: `crypto.randomUUID()` exists only in secure contexts, so on `http://<LAN address>` adding an image threw and the queue stayed empty. Queue keys now come from a counter.
+- Passed: `npm run typecheck`, `npm run lint` (in the builder image), 18 of 21 unit tests.
+- Not run: the 3 `git-workflow` tests failed with `spawn git ENOENT` because the builder image has no git.
+- Passed on the live server over HTTP: two PNG files added one after the other and converted to WebP. Downloads and the HTTPS route were not tested.
+- Rollback: `docker tag webp-forge-webp-forge:before-id-fix webp-forge-webp-forge && ~/.local/bin/docker-compose up -d --no-build`
