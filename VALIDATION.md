@@ -108,7 +108,7 @@ Checked on 2026-10-07 on branch `feature/base-path`. A staff upload of an 8192 Ã
 
 ## Adding images over plain HTTP (2026-12-09)
 
-Branch `fix/image-id-insecure-context`, from `feature/base-path`. Not pushed, not merged.
+Branch `fix/image-id-insecure-context`, from `feature/base-path`. Pushed to GitHub, not merged.
 
 - Cause: `crypto.randomUUID()` exists only in secure contexts, so on `http://<LAN address>` adding an image threw and the queue stayed empty. Queue keys now come from a counter.
 - Passed: `npm run typecheck`, `npm run lint` (in the builder image), 18 of 21 unit tests.
